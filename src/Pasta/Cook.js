@@ -4,10 +4,10 @@ export const getGlobal = appName => () => {
   return __pasta[appName]
 }
 
-export const innerHTML = attachId => innerHtml => () => {
+export const innerHTML = appName => attachId => innerHtml => () => {
+  console.log(`PASTA (${appName}): attach to HTML = ${attachId}`)
   const elem = document.getElementById(attachId)
   elem.innerHTML = innerHtml
-  console.log("Updated inner HTML")
 }
 
 export const registerFunc = globalFuncName => f => () => {

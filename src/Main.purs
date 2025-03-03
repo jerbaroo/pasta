@@ -1,6 +1,6 @@
 module Main where
 
-import Prelude (Unit, show, ($), (<>), (<<<))
+import Prelude (Unit, bind, show, ($), (<>), (<<<), (+))
 
 import Data.Eq (class Eq)
 import Data.Hashable (class Hashable, hash)
@@ -47,11 +47,16 @@ app = component
     div
       [ class' "hello" ]
       [ onClick \_ -> log "clicked parent" ]
-      [ c (_.foo <<< unwrap) (\t -> modify \s -> s { foo = t }) child
-      , c (_.bar <<< unwrap) (\t -> modify \s -> s { bar = t }) child
+      [ c (_.foo <<< unwrap) (\t -> modify \s -> s { foo = t }) $ child "foo"
+      , c (_.bar <<< unwrap) (\t -> modify \s -> s { bar = t }) $ child "bar"
       ]
 
-child :: Component Int
-child = component
+child :: String -> Component Int
+child name = component
   options { key = Just "child", onUpdate = \s -> log $ "child: " <> show s }
-  \s _ -> div__ [ text $ show s ]
+  \s f -> div []
+    [ onClick \_ -> do
+       _ <- f \x -> x + 1
+       log $ "clicked child " <> name
+    ]
+    [ text $ name <> ": " <> show s ]
